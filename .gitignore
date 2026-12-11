@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Django
+*.log
+db.sqlite3
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Node.js and React
+node_modules/
+dist/
+.vite/
+
+# Testing cache
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Submission bundle
+*.bundle
+
+# Original assessment document
+Event Ticket Booking System Incubyte Assessment.pdf

@@ -85,13 +85,19 @@ def test_case_insensitive_duplicate_email_is_rejected():
 
 @pytest.mark.django_db
 def test_email_uniqueness_is_enforced_case_insensitively_by_database_constraint():
+    from django.db.models import F, UniqueConstraint
+    from django.db.models.functions import Lower
+
     constraints = User._meta.constraints
 
     assert any(
-        constraint.fields == ()
+        isinstance(constraint, UniqueConstraint)
+        and constraint.fields == ()
         and any(
-            type(expression).__name__ == "Lower"
-            and getattr(expression, "name", None) == "email"
+            isinstance(expression, Lower)
+            and len(expression.get_source_expressions()) == 1
+            and isinstance(expression.get_source_expressions()[0], F)
+            and expression.get_source_expressions()[0].name == "email"
             for expression in constraint.expressions
         )
         for constraint in constraints

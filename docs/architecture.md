@@ -9,7 +9,7 @@ Eventora is a full-stack event ticket booking and management platform. The backe
 - accounts: custom email-based Django user model and authentication in Phase 1.
 - events: event persistence, validation, event discovery/search, and admin event actions.
 - bookings: booking persistence, inventory changes, user booking history, cancellation, and seat additions.
-- Models own persistent fields and database constraints. Serializers validate and shape API data. Views map HTTP requests to business services. Permissions enforce access. Services own booking and cancellation transactions. Tests exercise each layer and public API behavior.
+- Models own persistent fields and database constraints. Serializers validate and shape API data. Views map HTTP requests to business services. Permissions enforce access. Event write services own transactional create/update/delete operations, with updates and deletes locking the Event row. Booking services will own inventory-changing transactions. Tests exercise each layer and public API behavior.
 
 Configure AUTH_USER_MODEL before initial migrations. Do not run initial migrations until the custom user exists. All event endpoints, including list/search, and all booking endpoints require JWT authentication. Admin operations additionally require is_staff; frontend route checks are only a user-experience aid.
 

@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "accounts.apps.AccountsConfig",
+    "events.apps.EventsConfig",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

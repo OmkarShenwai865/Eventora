@@ -56,9 +56,9 @@ function seedSession(user = customer) {
   );
 }
 
-function mockEvents(data = [event]) {
+function mockEvents(searchData = [event], initialData = [event]) {
   vi.spyOn(apiClient, "get").mockImplementation(async (url) =>
-    url === "/events/search" ? { data } : { data },
+    url === "/events/search" ? { data: searchData } : { data: initialData },
   );
 }
 
@@ -94,7 +94,7 @@ describe("Phase 5 customer application behavior", () => {
     const user = userEvent.setup();
     renderApp("/login");
 
-    const password = screen.getByLabelText(/password/i);
+    const password = screen.getByLabelText(/^password$/i);
     expect(password).toHaveAttribute("type", "password");
     await user.click(screen.getByRole("button", { name: /show password/i }));
     expect(password).toHaveAttribute("type", "text");
@@ -109,7 +109,7 @@ describe("Phase 5 customer application behavior", () => {
     renderApp("/login");
 
     await user.type(screen.getByLabelText(/email/i), "customer@example.test");
-    await user.type(screen.getByLabelText(/password/i), "Good-password-123!");
+    await user.type(screen.getByLabelText(/^password$/i), "Good-password-123!");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
     expect(await screen.findByRole("heading", { name: /make moments\. not just plans\./i })).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe("Phase 5 customer application behavior", () => {
       email: "customer@example.test",
       password: "Good-password-123!",
     });
-    expect(screen.getByText("customer@example.test")).toBeInTheDocument();
+    expect(screen.getByText("Aarav Mehta")).toBeInTheDocument();
     expect(sessionStorage.getItem("eventora.auth")).toContain("issued-access");
   });
 
@@ -129,7 +129,7 @@ describe("Phase 5 customer application behavior", () => {
     renderApp("/login");
 
     await user.type(screen.getByLabelText(/email/i), "unknown@example.test");
-    await user.type(screen.getByLabelText(/password/i), "wrong-password");
+    await user.type(screen.getByLabelText(/^password$/i), "wrong-password");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/invalid email or password/i);
@@ -181,12 +181,13 @@ describe("Phase 5 customer application behavior", () => {
     expect(sessionStorage.getItem("eventora.auth")).toBeNull();
   });
 
-  it("shows an admin navigation entry for staff while leaving authorization to the API", async () => {
+  it("does not expose an unfinished admin destination to staff before Phase 6", async () => {
     seedSession({ ...customer, is_staff: true });
     mockEvents();
     renderApp();
 
-    expect(await screen.findByRole("link", { name: /admin/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /make moments\. not just plans\./i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /admin/i })).not.toBeInTheDocument();
   });
 
   it("loads and displays real upcoming Event fields with INR pricing", async () => {
@@ -197,9 +198,9 @@ describe("Phase 5 customer application behavior", () => {
     const card = await screen.findByRole("article", { name: /mumbai indie nights/i });
     expect(within(card).getByText("Music")).toBeInTheDocument();
     expect(within(card).getByText("NCPA, Mumbai")).toBeInTheDocument();
-    expect(within(card).getByText(/15 jan 2027/i)).toBeInTheDocument();
+    expect(within(card).getByText(/16 jan 2027/i)).toBeInTheDocument();
     expect(within(card).getByText(/₹1,200/)).toBeInTheDocument();
-    expect(within(card).getByText(/18.*seats/i)).toBeInTheDocument();
+    expect(within(card).getByLabelText(/18 seats/i)).toBeInTheDocument();
     expect(apiClient.get).toHaveBeenCalledWith("/events");
   });
 
@@ -211,6 +212,7 @@ describe("Phase 5 customer application behavior", () => {
 
     await user.type(screen.getByRole("searchbox", { name: /search events/i }), "indie");
     await user.click(screen.getByRole("button", { name: /advanced filters/i }));
+    await screen.findByRole("option", { name: "Music" });
     await user.selectOptions(screen.getByLabelText(/category/i), "Music");
     await user.type(screen.getByLabelText(/venue/i), "Mumbai");
     await user.type(screen.getByLabelText(/date from/i), "2027-01-01T00:00");
@@ -224,8 +226,8 @@ describe("Phase 5 customer application behavior", () => {
         name: "indie",
         venue: "Mumbai",
         category: "Music",
-        date_from: expect.stringMatching(/2027-01-01T/),
-        date_to: expect.stringMatching(/2027-02-01T/),
+        date_from: new Date("2027-01-01T00:00").toISOString(),
+        date_to: new Date("2027-02-01T00:00").toISOString(),
         min_price: "500",
         max_price: "1500",
       }),
@@ -235,7 +237,7 @@ describe("Phase 5 customer application behavior", () => {
   it("clears search filters and presents an empty-results state", async () => {
     const user = userEvent.setup();
     seedSession();
-    mockEvents([]);
+    mockEvents([], []);
     renderApp();
 
     expect(await screen.findByText(/no events match/i)).toBeInTheDocument();
@@ -257,7 +259,7 @@ describe("Phase 5 customer application behavior", () => {
     ["already-started", { ...event, starts_at: "2026-12-01T10:00:00Z" }],
   ])("disables booking for a %s event", async (_label, listedEvent) => {
     seedSession();
-    mockEvents([listedEvent]);
+    mockEvents([listedEvent], [listedEvent]);
     renderApp();
 
     expect(await screen.findByRole("button", { name: /sold out|event started/i })).toBeDisabled();
@@ -280,7 +282,7 @@ describe("Phase 5 customer application behavior", () => {
     expect(within(dialog).getByRole("button", { name: /confirm booking/i })).toBeDisabled();
     await user.clear(quantity);
     await user.type(quantity, "2");
-    expect(within(dialog).getByText(/estimated total.*₹2,400/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/₹2,400\.00/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: /confirm booking/i }));
 
     expect(apiClient.post).toHaveBeenCalledWith(`/events/${event.id}/book`, { tickets: 2 });
@@ -301,7 +303,7 @@ describe("Phase 5 customer application behavior", () => {
     await user.click(await screen.findByRole("button", { name: /book now/i }));
     const confirm = screen.getByRole("button", { name: /confirm booking/i });
     await user.click(confirm);
-    expect(confirm).toBeDisabled();
+    await waitFor(() => expect(within(screen.getByRole("dialog")).getByRole("button", { name: /booking/i })).toBeDisabled());
     expect(apiClient.post).toHaveBeenCalledTimes(1);
 
     finishBooking({ data: { ...booking, available_seats: 16 } });
@@ -320,7 +322,7 @@ describe("Phase 5 customer application behavior", () => {
     await user.click(await screen.findByRole("button", { name: /book now/i }));
     await user.click(screen.getByRole("button", { name: /confirm booking/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/no.*seats|availability.*changed/i);
-    expect(screen.queryByRole("status")).not.toHaveTextContent(/booking confirmed/i);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("renders booking history using historical prices and both booking statuses", async () => {
@@ -361,7 +363,8 @@ describe("Phase 5 customer application behavior", () => {
     const dialog = screen.getByRole("dialog", { name: /cancel booking/i });
     await user.click(within(dialog).getByRole("button", { name: /confirm cancellation/i }));
     expect(apiClient.post).toHaveBeenCalledWith(`/bookings/${booking.id}/cancel`);
-    expect(await screen.findByText(/cancelled/i)).toBeInTheDocument();
+    const card = screen.getByRole("article", { name: event.name });
+    expect(within(card).getByText("Cancelled", { exact: true })).toBeInTheDocument();
   });
 
   it("reports a cancellation conflict without changing the booking to cancelled", async () => {

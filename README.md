@@ -90,7 +90,7 @@ The project emphasizes:
 
 ## Project Status
 
-Backend APIs and automated backend tests are implemented. Frontend feature development, application screenshots, deployment readiness, and end-to-end user flows remain future work.
+The backend and Phase 5 customer frontend are implemented. The separate Phase 6 administrator interface, browser-based end-to-end and responsive visual verification, application screenshots, and deployment readiness remain future work.
 
 ## Local Development
 
@@ -124,7 +124,7 @@ CREATE ROLE eventora_user LOGIN CREATEDB;
 CREATE DATABASE eventora_db OWNER eventora_user;
 ```
 
-Set `DJANGO_SECRET_KEY`, `DB_NAME=eventora_db`, `DB_USER=eventora_user`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` in `backend/.env`. The project reads that ignored local file; never commit it. The application role needs `CREATEDB` so pytest-django can create and remove its temporary test database. It does not need superuser privileges. The custom email-based user model and its initial migration were established before domain migrations. The development database has intentionally not been migrated during the TDD feature phases; pytest creates and removes an isolated test database.
+Set `DJANGO_SECRET_KEY`, `DB_NAME=eventora_db`, `DB_USER=eventora_user`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` in `backend/.env`. The project reads that ignored local file; never commit it. The application role needs `CREATEDB` so pytest-django can create and remove its temporary test database. It does not need superuser privileges. The custom email-based user model and its initial migration were established before applying the accounts, events, and bookings migrations. Pytest creates and removes an isolated test database.
 
 For this local Phase 0 setup, PostgreSQL 17.6 is listening on 127.0.0.1:5432. The dedicated `eventora_db` database is owned by `eventora_user`; that role has `CREATEDB` and is not a superuser. A generated local application password and Django secret key are stored only in the ignored `backend/.env` file.
 
@@ -158,7 +158,7 @@ npm ci
 npm run dev
 ```
 
-The frontend uses `VITE_API_BASE_URL` from `frontend/.env` when API integration is introduced. Run `npm run build` for a production build and `npm test -- --run` for a one-shot test run.
+The frontend uses `VITE_API_BASE_URL` from `frontend/.env` for API requests. The customer interface includes login, registration, protected event discovery and filtering, ticket booking, personal booking history, cancellation, and logout. Run `npm run build` for a production build and `npm test -- --run` for the frontend test suite (27 passing tests at Phase 5 GREEN verification).
 
 ### Project notes
 
@@ -170,14 +170,15 @@ The frontend uses `VITE_API_BASE_URL` from `frontend/.env` when API integration 
 - `reports/phase-3-green-verification.md` records the actual Booking, concurrency, rollback, and backend test results.
 - `reports/phase-4-green-verification.md` records the actual history, cancellation, seat-addition, concurrency, rollback, and backend test results.
 - `reports/backend-readiness.md` records the current test, coverage, migration, demo-data, and HTTP smoke verification results.
+- `reports/phase-5-green-verification.md` records the customer frontend implementation, test/build output, and live HTTP/browser-verification limits.
 - `reports/backend-coverage.xml` and `reports/backend-junit.xml` provide machine-readable coverage and test reports; `reports/backend-coverage-html/index.html` opens the HTML coverage report.
 - No application screenshot has been captured yet. Add screenshots after real user-facing flows are available.
 
 ## My AI Usage
 
-Codex assisted with requirements analysis, architecture and database planning, repository inspection, Phase 0 infrastructure setup, automated test generation, edge-case identification, backend implementation, debugging, PostgreSQL transaction/concurrency verification, and technical documentation through Phase 4. The owner provided project requirements and design decisions, initialized the repository, reviewed test contracts and implementation reports, and approved phase transitions and specified commits. The owner also reviewed and approved the narrow test setup correction in Phase 4; test assertions and production behavior were retained.
+Codex assisted with requirements analysis, architecture and database planning, repository inspection, infrastructure setup, automated test generation, edge-case identification, backend and customer frontend implementation, debugging, PostgreSQL transaction/concurrency verification, and technical documentation through Phase 5 GREEN. The owner provided project requirements and design decisions, initialized the repository, reviewed test contracts and implementation reports, and approved phase transitions and specified commits. The owner also reviewed and approved the narrow Phase 4 test setup correction and the Phase 5 navigation and placeholder-test contract updates.
 
-AI suggestions are treated as proposals and checked against the approved requirements, actual environment, dependency compatibility, Django checks, and automated tests. The backend's reported test results come from pytest output. Coverage was measured across accounts, events, and bookings, including branch coverage; the XML and HTML reports show exact included modules and uncovered lines. This session identified and corrected a type-only test setup defect after owner approval. During Phase 5 RED, Codex helped draft frontend behavior tests and document the planned routes, session handling, API integration, and design system; no frontend feature implementation was done in RED. AI assistance accelerated test drafting and implementation, while the review process caught assumptions and required database-level verification; AI output still requires human review and executable evidence.
+AI suggestions are treated as proposals and checked against the approved requirements, actual environment, dependency compatibility, Django checks, and automated tests. The backend's reported test results come from pytest output. Coverage was measured across accounts, events, and bookings, including branch coverage; the XML and HTML reports show exact included modules and uncovered lines. During Phase 5 RED, Codex helped draft frontend behavior tests and document routes, session handling, API integration, and the design system. During GREEN, Codex implemented the tested customer flows, centralized token refresh, responsive components, and documentation; Vitest/RTL and Vite build results were recorded. A live HTTP check covered Vite delivery, Django's protected-event 401, and CORS preflight. Browser automation was unavailable, so no browser-flow or visual-layout verification is claimed. AI assistance accelerated test drafting and implementation, while the owner reviewed and corrected scope decisions; AI output still requires human review and executable evidence.
 
 The owner reviewed the proposed contracts, RED failures, and Phase 4 GREEN report; approved the narrow Phase 4 test setup correction and GREEN implementation; and authorized the RED and GREEN commits. No claim is made that the owner independently ran or manually verified tests beyond the recorded approvals.
 

@@ -14,6 +14,12 @@ class EventBookingHistoryConflict(APIException):
     default_code = "event_booking_history_conflict"
 
 
+class EventInventoryConflict(APIException):
+    status_code = 409
+    default_detail = "The requested inventory change cannot be applied."
+    default_code = "event_inventory_conflict"
+
+
 def _raise_duplicate_code_if_present(error, event_code, excluding=None):
     if event_code is None:
         raise error
@@ -64,3 +70,14 @@ def delete_event(event_id):
             event.delete()
     except ProtectedError as error:
         raise EventBookingHistoryConflict() from error
+
+
+@transaction.atomic
+def add_event_seats(*, event_id, seats):
+    event = get_object_or_404(Event.objects.select_for_update(), pk=event_id)
+    if event.available_seats + seats > 2_147_483_647:
+        raise EventInventoryConflict("Adding these seats would exceed inventory limits.")
+
+    event.available_seats += seats
+    event.save(update_fields=("available_seats", "updated_at"))
+    return event

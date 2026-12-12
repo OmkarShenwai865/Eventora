@@ -3,8 +3,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .models import Booking
 from .serializers import BookingRequestSerializer, BookingResponseSerializer
-from .services import create_booking
+from .services import cancel_booking, create_booking
 
 
 class EventBookingView(APIView):
@@ -21,4 +22,27 @@ class EventBookingView(APIView):
         return Response(
             BookingResponseSerializer(booking).data,
             status=status.HTTP_201_CREATED,
+        )
+
+
+class PersonalBookingListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        bookings = (
+            Booking.objects.filter(user=request.user)
+            .select_related("event")
+            .order_by("-booked_at", "id")
+        )
+        return Response(BookingResponseSerializer(bookings, many=True).data)
+
+
+class BookingCancellationView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, booking_id):
+        booking = cancel_booking(booking_id=booking_id, user=request.user)
+        return Response(
+            BookingResponseSerializer(booking).data,
+            status=status.HTTP_200_OK,
         )

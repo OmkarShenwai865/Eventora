@@ -5,7 +5,7 @@ Eventora is a full-stack event ticket booking and management platform designed t
 
 The application is being developed with a focus on clean architecture, secure authentication, reliable business logic, responsive user interfaces, and Test-Driven Development (TDD).
 
-## Planned Features
+## Product Scope
 
 ### User Features
 - Secure user registration and login
@@ -90,9 +90,7 @@ The project emphasizes:
 
 ## Project Status
 
-Currently under active development.
-
-Features, setup instructions, API documentation, application screenshots, and test reports will be added progressively as development advances.
+Backend APIs and automated backend tests are implemented. Frontend feature development, application screenshots, deployment readiness, and end-to-end user flows remain future work.
 
 ## Local Development
 
@@ -126,11 +124,11 @@ CREATE ROLE eventora_user LOGIN CREATEDB;
 CREATE DATABASE eventora_db OWNER eventora_user;
 ```
 
-Set `DJANGO_SECRET_KEY`, `DB_NAME=eventora_db`, `DB_USER=eventora_user`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` in `backend/.env`. The project reads that ignored local file; never commit it. The application role needs `CREATEDB` so pytest-django can create and remove its temporary test database. It does not need superuser privileges. Phase 0 does not apply migrations; the custom email-based user model must be introduced before the first migration in Phase 1.
+Set `DJANGO_SECRET_KEY`, `DB_NAME=eventora_db`, `DB_USER=eventora_user`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` in `backend/.env`. The project reads that ignored local file; never commit it. The application role needs `CREATEDB` so pytest-django can create and remove its temporary test database. It does not need superuser privileges. The custom email-based user model and its initial migration were established before domain migrations. The development database has intentionally not been migrated during the TDD feature phases; pytest creates and removes an isolated test database.
 
 For this local Phase 0 setup, PostgreSQL 17.6 is listening on 127.0.0.1:5432. The dedicated `eventora_db` database is owned by `eventora_user`; that role has `CREATEDB` and is not a superuser. A generated local application password and Django secret key are stored only in the ignored `backend/.env` file.
 
-The implemented backend includes registration/login/JWT refresh, Event CRUD, protected event listing/search, and authenticated ticket booking. Event list and search responses are unpaginated JSON arrays; individual Event objects include `id`, `event_code`, `name`, `venue`, `category`, `starts_at`, `ticket_price`, `available_seats`, `created_at`, and `updated_at`. A successful booking returns a flat booking object with `id`, `event_id`, `event_name`, `event_starts_at`, `tickets`, `unit_price`, `total_price`, `booked_at`, `status`, `cancelled_at`, `can_cancel`, and remaining `available_seats`. Cancellation, booking history, seat addition, and frontend flows remain pending.
+The implemented backend includes registration, login and JWT refresh; Event CRUD and protected listing/search; authenticated ticket booking; personal booking history; owner-only cancellation; and staff-only seat addition. The 11 mandatory backend endpoints are implemented. Event list and search return unpaginated arrays. Booking history returns only the authenticated user's confirmed and cancelled bookings. Booking and cancellation responses include event details, historical prices, status, timestamps, dynamically calculated `can_cancel`, and remaining availability. Inventory changes use PostgreSQL transactions and Event-first row locking.
 
 Run the Django system check and complete backend test suite with:
 
@@ -139,7 +137,9 @@ python manage.py check
 pytest
 ```
 
-The current backend suite contains 140 passing tests. Run the Django development server with `python manage.py runserver`.
+The current backend suite contains 173 passing tests (verified with pytest against an isolated PostgreSQL test database). Run the Django development server with `python manage.py runserver`.
+
+The current local development database remains unmigrated. Before running an interactive backend demo, apply the checked-in migrations to the dedicated development database with `python manage.py migrate`. That command was not run during these feature phases; pytest uses a separate temporary database.
 
 ### Frontend
 
@@ -156,18 +156,19 @@ The frontend uses `VITE_API_BASE_URL` from `frontend/.env` when API integration 
 
 - `docs/architecture.md` describes the approved system boundaries and API conventions, including the Event array response.
 - `docs/design-decisions.md` records the current decisions and assumptions.
-- `docs/requirements-traceability.md` maps requirements to planned code and tests; pending means the behavior has not been implemented or verified.
+- `docs/requirements-traceability.md` maps requirements to code and tests; pending means the behavior has not been implemented or verified.
 - `reports/phase-0-verification.md` records actual infrastructure checks; it does not represent feature-complete application testing.
 - `reports/phase-3-green-verification.md` records the actual Booking, concurrency, rollback, and backend test results.
+- `reports/phase-4-green-verification.md` records the actual history, cancellation, seat-addition, concurrency, rollback, and backend test results.
 - No application screenshot has been captured yet. Add screenshots after real user-facing flows are available.
 
 ## My AI Usage
 
-Codex is the AI tool used so far. It assisted with requirements analysis, architecture and database planning, repository inspection, Phase 0 infrastructure setup, and technical documentation. The project owner reviewed the proposed architecture, corrected access-control assumptions, selected the final design constraints, and authorized Phase 0. No application business functionality has been implemented in Phase 0.
+Codex assisted with requirements analysis, architecture and database planning, repository inspection, Phase 0 infrastructure setup, automated test generation, edge-case identification, backend implementation, debugging, PostgreSQL transaction/concurrency verification, and technical documentation through Phase 4. The owner provided project requirements and design decisions, initialized the repository, reviewed test contracts and implementation reports, and approved phase transitions and specified commits. The owner also reviewed and approved the narrow test setup correction in Phase 4; test assertions and production behavior were retained.
 
-AI suggestions are treated as proposals and checked against the approved requirements, actual environment, dependency compatibility, Django checks, frontend build, and automated tests as those checks become available. AI-generated test results, coverage, manual review, or human contributions are not claimed unless they actually occurred. The workflow has helped organize the setup and surface decisions early; its limitations include potentially stale version advice and incorrect assumptions, which require independent verification.
+AI suggestions are treated as proposals and checked against the approved requirements, actual environment, dependency compatibility, Django checks, and automated tests. The backend's reported test results come from pytest output; coverage has not yet been measured. This session identified and corrected a type-only test setup defect after owner approval. AI assistance accelerated test drafting and implementation, while the review process caught assumptions and required database-level verification; AI output still requires human review and executable evidence.
 
-Potential assistance in later phases includes pair programming, test case drafting, implementation and refactoring, debugging, code review, and documentation. These are planned uses, not claims that those activities have already happened. The project owner reviews and approves each phase; verified behavior is supported by actual automated test output.
+The owner reviewed the proposed contracts and RED failures, approved phase transitions and the narrow Phase 4 test setup correction, and authorized the Phase 4 RED commit and GREEN work. No claim is made that the owner independently ran or manually verified tests beyond the recorded approvals. GREEN changes and results are presented for the owner's review in this phase report.
 
 Original Codex conversation records are stored by the installed tool in its native JSONL session format. The active session is still in progress and has not yet been copied into `prompts/`; after it closes, its original record will be copied there without editing. Later sessions will be preserved the same way. Review the records for credentials and permitted personal information before including them in a commit.
 

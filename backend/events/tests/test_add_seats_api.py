@@ -163,6 +163,7 @@ def test_seat_addition_does_not_change_historical_booking_snapshots():
         unit_price="25.00",
         total_price="50.00",
     )
+    booking.refresh_from_db()
     original = (booking.tickets, booking.unit_price, booking.total_price, booking.booked_at)
     client = APIClient()
     client.force_authenticate(create_user("seat-history-admin@example.com", is_staff=True))

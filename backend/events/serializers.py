@@ -66,6 +66,10 @@ class EventSerializer(serializers.ModelSerializer):
         return value
 
 
+class AddSeatsRequestSerializer(serializers.Serializer):
+    seats = StrictIntegerField(min_value=1, max_value=2_147_483_647)
+
+
 class EventSearchSerializer(serializers.Serializer):
     name = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
     venue = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)

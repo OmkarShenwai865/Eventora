@@ -8,8 +8,8 @@ Eventora is a full-stack event ticket booking and management platform. The backe
 
 - accounts: custom email-based Django user model and authentication in Phase 1.
 - events: event persistence, validation, event discovery/search, and admin event actions.
-- bookings: booking persistence, inventory changes, user booking history, cancellation, and seat additions.
-- Models own persistent fields and database constraints. Serializers validate and shape API data. Views map HTTP requests to business services. Permissions enforce access. Event write services own transactional create/update/delete operations, with updates and deletes locking the Event row. Booking services will own inventory-changing transactions. Tests exercise each layer and public API behavior.
+- bookings: booking persistence and inventory changes; personal history, cancellation, and seat addition remain Phase 4 work.
+- Models own persistent fields and database constraints. Serializers validate and shape API data. Views map HTTP requests to business services. Permissions enforce access. Event write services own transactional create/update/delete operations, with updates and deletes locking the Event row. Booking creation currently uses a transactional service. Tests exercise each implemented layer and public API behavior.
 
 Configure AUTH_USER_MODEL before initial migrations. Do not run initial migrations until the custom user exists. All event endpoints, including list/search, and all booking endpoints require JWT authentication. Admin operations additionally require is_staff; frontend route checks are only a user-experience aid.
 
@@ -42,9 +42,9 @@ All endpoints are under /api; JSON request/response bodies use ISO-8601 timestam
 | PUT /api/events/{id} | is_staff | Complete editable event representation | 200 with updated event; 400 for invalid fields or duplicate code; 404 if absent |
 | DELETE /api/events/{id} | is_staff | No body | 204; 404 if absent; 409 when booking history references the event |
 | POST /api/events/{id}/book | Authenticated | {"tickets":2} | 201 flat booking representation plus `available_seats` remaining; 400 invalid quantity; 409 started event or insufficient inventory; 404 absent event |
-| POST /api/events/{id}/add-seats | is_staff | {"seats":50} | 200 with event and updated availability |
-| GET /api/bookings/me | Authenticated | Optional pagination | 200 with only caller's bookings |
-| POST /api/bookings/{id}/cancel | Booking owner | No body | 200 with cancelled booking |
+| POST /api/events/{id}/add-seats | is_staff | {"seats":50} | 200 with updated Event; 400 invalid quantity; 409 resulting availability would overflow; 404 absent Event |
+| GET /api/bookings/me | Authenticated | No body | 200 with an unpaginated array of only caller's bookings, newest first |
+| POST /api/bookings/{id}/cancel | Booking owner | No body | 200 with updated flat booking representation and remaining `available_seats`; 404 absent/non-owned; 409 already cancelled, started, or inventory overflow |
 
 An event representation includes id, event_code, name, venue, category, starts_at, ticket_price, available_seats, created_at, and updated_at. A booking response is a flat object with `id`, `event_id`, `event_name`, `event_starts_at`, `tickets`, `unit_price`, `total_price`, `booked_at`, `status`, `cancelled_at`, `can_cancel`, and `available_seats`. The final field reports remaining event inventory. Price values are JSON decimal strings. Event list and search return unpaginated JSON arrays.
 
@@ -52,11 +52,15 @@ Event search filters combine with AND semantics. Name and venue are case-insensi
 
 Booking accepts a positive whole-ticket quantity up to the PositiveIntegerField maximum. Malformed values, booleans, fractions, values outside that integer range, missing and null values return 400. Digit-only string quantities follow the existing strict Event integer-field convention and are accepted. Insufficient inventory and events that have started return 409; unknown events return 404. The transaction locks the Event row before checking start time and availability, snapshots the locked price, creates the Booking, and deducts seats atomically. Event deletion returns 409 when either confirmed or cancelled booking history references the Event.
 
+Planned Phase 4 personal booking history uses the same flat booking fields plus remaining `available_seats`, includes both statuses, and is scoped to `request.user` (including for staff). It returns an unpaginated array ordered by `booked_at` descending then `id` ascending. Planned cancellation retains the same representation, restores the original ticket quantity once, and sets `can_cancel` false. Only the owner may cancel; other users, including staff, receive 404. Started/equal-time, repeated cancellation, or unrepresentable restored inventory returns 409.
+
+Planned Phase 4 seat addition accepts a positive whole integer using the existing digit-string convention and returns the updated Event representation. Its service will add to current locked availability rather than replace it. An invalid quantity returns 400; if resulting availability exceeds the positive integer field's maximum, the operation returns 409 without changing inventory. Event PUT retains its approved full replacement semantics: `available_seats` is the absolute value supplied by the administrator. Row locking serializes the update, but does not detect a stale client snapshot; use the planned add-seats operation for an additive inventory change.
+
 SimpleJWT currently issues access tokens valid for 15 minutes and refresh tokens valid for 24 hours. Refresh rotation and blacklist-after-rotation are disabled, and the token blacklist app is not installed; refresh tokens are reusable until expiration and are not individually revocable. Client-side logout only discards the client's tokens and does not revoke them. SimpleJWT checks the current user's active status during refresh and JWT authentication checks it for protected requests.
 
 ## Inventory concurrency
 
-Booking creation uses transaction.atomic() and PostgreSQL select_for_update() on the Event row before checking its start time, price, or availability. Booking creation, price snapshot, and inventory deduction commit or roll back together. A PostgreSQL test using separate connections verified simultaneous booking behavior and rollback. Future cancellation and seat-addition services must retain the Event-first locking order; cancellation must recheck ownership, status, and event start under lock and restore seats exactly once.
+Booking creation currently uses transaction.atomic() and PostgreSQL select_for_update() on the Event row first; its insert, price snapshot, and inventory deduction commit or roll back together. Phase 4 must preserve this Event-first ordering for cancellation (then lock and re-read Booking before ownership/status/time checks) and seat addition (increment locked current availability). Concurrent cancellation and seat-addition tests use separate PostgreSQL connections. Event updates and deletion retain the same Event-first lock order.
 
 ## Phase 0 configuration
 

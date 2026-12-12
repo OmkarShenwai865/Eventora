@@ -1,4 +1,6 @@
 from datetime import timedelta
+from decimal import Decimal
+from uuid import uuid4
 
 import pytest
 from django.apps import apps
@@ -13,7 +15,7 @@ def event_factory():
 
     def create_event(**overrides):
         fields = {
-            "event_code": "EVT-BOOKING",
+            "event_code": f"EVT-{uuid4().hex[:10].upper()}",
             "name": "Booking Test Event",
             "venue": "Central Hall",
             "category": "Music",
@@ -48,3 +50,35 @@ def api_client_for():
         return client
 
     return create_client
+
+
+@pytest.fixture
+def booking_factory(event_factory, user_factory):
+    booking_model = apps.get_model("bookings", "Booking")
+
+    def create_booking(
+        *,
+        event=None,
+        user=None,
+        tickets=2,
+        unit_price="25.00",
+        total_price=None,
+        status="confirmed",
+        cancelled_at=None,
+    ):
+        event = event or event_factory(available_seats=8)
+        user = user or user_factory()
+        total_price = total_price or str(Decimal(unit_price) * tickets)
+        if status == "cancelled" and cancelled_at is None:
+            cancelled_at = timezone.now()
+        return booking_model.objects.create(
+            user=user,
+            event=event,
+            tickets=tickets,
+            unit_price=unit_price,
+            total_price=total_price,
+            status=status,
+            cancelled_at=cancelled_at,
+        )
+
+    return create_booking

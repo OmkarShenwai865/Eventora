@@ -34,8 +34,8 @@ All endpoints are under /api; JSON request/response bodies use ISO-8601 timestam
 | Endpoint | Access | Request | Success |
 |---|---|---|---|
 | POST /api/auth/register | Public | email, password, optional first_name and last_name | 201: {"user":{"id","email","first_name","last_name","is_staff"},"access":"…","refresh":"…"}; 400 for invalid data or any supplied is_staff, is_superuser, groups, or user_permissions field |
-| POST /api/auth/login | Public | {"email":"…","password":"…"} | 200 with user representation and tokens |
-| POST /api/token/refresh | Public | {"refresh":"…"} | 200 with refreshed access token (optional endpoint) |
+| POST /api/auth/login | Public | email, password | 200: same user/access/refresh response as registration; 401 for invalid credentials or inactive users; 400 for missing fields |
+| POST /api/token/refresh | Public | refresh | 200: {"access":"…"}; 401 for invalid, expired, or wrong-type tokens; 400 when refresh is missing |
 | GET /api/events | Authenticated | Optional pagination | 200 with upcoming events only |
 | GET /api/events/search | Authenticated | name, venue, category, date_from, date_to, min_price, max_price query keys | 200 with matching upcoming events |
 | POST /api/events | is_staff | event code, name, venue, category, start timestamp, ticket price, seats | 201 with event |
@@ -49,6 +49,8 @@ All endpoints are under /api; JSON request/response bodies use ISO-8601 timestam
 An event representation includes id, event_code, name, venue, category, starts_at, ticket_price, and available_seats. A booking representation includes id, event_id, event_name, tickets, unit_price, total_price, booked_at, event_starts_at, status, cancelled_at, and server-calculated can_cancel.
 
 Event search filters combine when provided. Date bounds are inclusive, must parse as timestamps, and reject a reversed range. Prices use inclusive bounds and reject a minimum greater than a maximum. Event list/search are authenticated by design.
+
+SimpleJWT currently issues access tokens valid for 15 minutes and refresh tokens valid for 24 hours. Refresh rotation and blacklist-after-rotation are disabled, and the token blacklist app is not installed; refresh tokens are reusable until expiration and are not individually revocable. JWT authentication checks the current user's active status for protected requests.
 
 ## Inventory concurrency
 

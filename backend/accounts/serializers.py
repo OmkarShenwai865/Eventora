@@ -1,8 +1,9 @@
 from collections.abc import Mapping
 
-from django.contrib.auth import get_user_model, password_validation
+from django.contrib.auth import authenticate, get_user_model, password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework.exceptions import AuthenticationFailed
 
 User = get_user_model()
 
@@ -50,3 +51,21 @@ class RegistrationSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate(self, attrs):
+        normalized_email = User.objects.normalize_email(attrs["email"])
+        user = authenticate(
+            request=self.context.get("request"),
+            username=normalized_email,
+            password=attrs["password"],
+        )
+        if user is None:
+            raise AuthenticationFailed("Invalid email or password.")
+
+        attrs["user"] = user
+        return attrs

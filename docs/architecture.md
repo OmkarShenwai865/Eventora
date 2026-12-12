@@ -50,7 +50,7 @@ An event representation includes id, event_code, name, venue, category, starts_a
 
 Event search filters combine when provided. Date bounds are inclusive, must parse as timestamps, and reject a reversed range. Prices use inclusive bounds and reject a minimum greater than a maximum. Event list/search are authenticated by design.
 
-SimpleJWT currently issues access tokens valid for 15 minutes and refresh tokens valid for 24 hours. Refresh rotation and blacklist-after-rotation are disabled, and the token blacklist app is not installed; refresh tokens are reusable until expiration and are not individually revocable. JWT authentication checks the current user's active status for protected requests.
+SimpleJWT currently issues access tokens valid for 15 minutes and refresh tokens valid for 24 hours. Refresh rotation and blacklist-after-rotation are disabled, and the token blacklist app is not installed; refresh tokens are reusable until expiration and are not individually revocable. Client-side logout only discards the client's tokens and does not revoke them. SimpleJWT checks the current user's active status during refresh and JWT authentication checks it for protected requests.
 
 ## Inventory concurrency
 

@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import RegisteredUserSerializer, RegistrationSerializer
+from .serializers import LoginSerializer, RegisteredUserSerializer, RegistrationSerializer
 
 User = get_user_model()
 
@@ -39,4 +39,26 @@ class RegistrationView(APIView):
                 "refresh": str(refresh),
             },
             status=201,
+        )
+
+
+class LoginView(APIView):
+    permission_classes = (AllowAny,)
+
+    def post(self, request):
+        serializer = LoginSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        refresh = RefreshToken.for_user(user)
+
+        return Response(
+            {
+                "user": RegisteredUserSerializer(user).data,
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+            },
+            status=200,
         )

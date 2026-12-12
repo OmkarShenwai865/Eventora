@@ -33,7 +33,7 @@ All endpoints are under /api; JSON request/response bodies use ISO-8601 timestam
 
 | Endpoint | Access | Request | Success |
 |---|---|---|---|
-| POST /api/auth/register | Public | {"email":"…","password":"…"} | 201 with user representation and access/refresh tokens; privilege fields are never accepted |
+| POST /api/auth/register | Public | email, password, optional first_name and last_name | 201: {"user":{"id","email","first_name","last_name","is_staff"},"access":"…","refresh":"…"}; 400 for invalid data or any supplied is_staff, is_superuser, groups, or user_permissions field |
 | POST /api/auth/login | Public | {"email":"…","password":"…"} | 200 with user representation and tokens |
 | POST /api/token/refresh | Public | {"refresh":"…"} | 200 with refreshed access token (optional endpoint) |
 | GET /api/events | Authenticated | Optional pagination | 200 with upcoming events only |

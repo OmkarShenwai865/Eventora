@@ -38,3 +38,19 @@ Thumbs.db
 
 # Original assessment document
 Event Ticket Booking System Incubyte Assessment.pdf
+
+# Python tooling and reports
+.ruff_cache/
+.mypy_cache/
+.pyre/
+coverage.xml
+
+# Frontend tests and local package artifacts
+.vitest/
+playwright-report/
+test-results/
+.npm/
+
+# Environment tooling
+.envrc
+backend/.env.postgres-admin

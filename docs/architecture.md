@@ -1,0 +1,59 @@
+# Eventora Architecture
+
+## Scope
+
+Eventora is a full-stack event ticket booking and management platform. The backend is a Django REST Framework API backed by PostgreSQL. The frontend is a React single-page application built with Vite and Tailwind CSS. Phase 0 establishes infrastructure only; application behavior remains pending.
+
+## Backend boundaries
+
+- accounts: custom email-based Django user model and authentication in Phase 1.
+- events: event persistence, validation, event discovery/search, and admin event actions.
+- bookings: booking persistence, inventory changes, user booking history, cancellation, and seat additions.
+- Models own persistent fields and database constraints. Serializers validate and shape API data. Views map HTTP requests to business services. Permissions enforce access. Services own booking and cancellation transactions. Tests exercise each layer and public API behavior.
+
+Configure AUTH_USER_MODEL before initial migrations. Do not run initial migrations until the custom user exists. All event endpoints, including list/search, and all booking endpoints require JWT authentication. Admin operations additionally require is_staff; frontend route checks are only a user-experience aid.
+
+## Frontend boundaries
+
+Organize React code by feature (auth, events, bookings, admin), with shared components, API client, app setup, hooks, and routes kept separate as they are introduced. Axios calls the backend using VITE_API_BASE_URL. React Router protects navigation for user experience, while API permissions remain authoritative. Tailwind styles the responsive UI. Vitest and React Testing Library cover user-visible behavior.
+
+## Persistence model
+
+User (Django user, conventional primary key) has many Bookings. Each Booking belongs to exactly one User and one Event. Each Event can have many Bookings.
+
+User fields include normalized unique email and is_staff. Passwords use Django password hashing.
+Event fields: UUID primary key, unique event code, name, venue, category, starts-at timestamp, decimal ticket price, nonnegative available-seat count.
+Booking fields: UUID primary key, user foreign key, event foreign key, positive ticket count, unit-price snapshot, total-price snapshot, booking timestamp, confirmed/cancelled status, optional cancellation timestamp.
+
+Available seats and ticket price are nonnegative. Booking ticket quantity is positive; monetary snapshots are nonnegative. Prices and totals use DecimalField. Booking stores the unit price at booking time and the calculated total. Event deletion is rejected when bookings refer to it.
+
+## API conventions
+
+All endpoints are under /api; JSON request/response bodies use ISO-8601 timestamps and decimal currency values as strings. Protected endpoints use Authorization: Bearer <access-token>. API errors use {"detail":"..."} for general errors and field-keyed messages for validation errors. 401 means unauthenticated, 403 means authenticated but not authorized, 404 hides absent or non-owned booking identifiers, 400 means invalid input, and 409 means the requested state transition conflicts with current event/booking state.
+
+| Endpoint | Access | Request | Success |
+|---|---|---|---|
+| POST /api/auth/register | Public | {"email":"…","password":"…"} | 201 with user representation and access/refresh tokens; privilege fields are never accepted |
+| POST /api/auth/login | Public | {"email":"…","password":"…"} | 200 with user representation and tokens |
+| POST /api/token/refresh | Public | {"refresh":"…"} | 200 with refreshed access token (optional endpoint) |
+| GET /api/events | Authenticated | Optional pagination | 200 with upcoming events only |
+| GET /api/events/search | Authenticated | name, venue, category, date_from, date_to, min_price, max_price query keys | 200 with matching upcoming events |
+| POST /api/events | is_staff | event code, name, venue, category, start timestamp, ticket price, seats | 201 with event |
+| PUT /api/events/{id} | is_staff | Complete editable event representation | 200 with updated event |
+| DELETE /api/events/{id} | is_staff | No body | 204; 409 if booking history exists |
+| POST /api/events/{id}/book | Authenticated | {"tickets":2} | 201 with booking, event start, cancel eligibility, and remaining seats |
+| POST /api/events/{id}/add-seats | is_staff | {"seats":50} | 200 with event and updated availability |
+| GET /api/bookings/me | Authenticated | Optional pagination | 200 with only caller's bookings |
+| POST /api/bookings/{id}/cancel | Booking owner | No body | 200 with cancelled booking |
+
+An event representation includes id, event_code, name, venue, category, starts_at, ticket_price, and available_seats. A booking representation includes id, event_id, event_name, tickets, unit_price, total_price, booked_at, event_starts_at, status, cancelled_at, and server-calculated can_cancel.
+
+Event search filters combine when provided. Date bounds are inclusive, must parse as timestamps, and reject a reversed range. Prices use inclusive bounds and reject a minimum greater than a maximum. Event list/search are authenticated by design.
+
+## Inventory concurrency
+
+Booking creation and cancellation run in transaction.atomic() and lock rows with PostgreSQL select_for_update(). The event row is locked before availability is checked or changed. Cancellation also locks the booking and then its event in the same order used by other inventory-changing paths; ownership, status, and event-start rules are rechecked under lock. Availability changes only on successful state transitions, and the confirmed-to-cancelled transition restores seats exactly once.
+
+## Phase 0 configuration
+
+The local Django settings read .env through python-dotenv, use PostgreSQL connection environment variables, explicitly allow the local Vite origins for CORS, configure JWT authentication and authenticated-by-default DRF permissions, and use UTC. Vite reads VITE_API_BASE_URL. The custom user model, domain models, endpoint URLs, and business behavior are deliberately not present in Phase 0.

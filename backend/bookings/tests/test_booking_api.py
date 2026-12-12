@@ -158,8 +158,18 @@ def test_booking_is_owned_by_authenticated_user_and_rejects_client_controlled_fi
         {"tickets": 1.5},
         {"tickets": True},
         {"tickets": "not-an-integer"},
+        {"tickets": 2147483648},
     ],
-    ids=["missing", "null", "zero", "negative", "fractional", "boolean", "invalid-string"],
+    ids=[
+        "missing",
+        "null",
+        "zero",
+        "negative",
+        "fractional",
+        "boolean",
+        "invalid-string",
+        "above-positive-integer-range",
+    ],
 )
 @pytest.mark.django_db
 def test_invalid_ticket_quantities_return_400_without_partial_booking(

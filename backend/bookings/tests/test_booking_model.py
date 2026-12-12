@@ -32,6 +32,10 @@ def test_booking_model_fields_relationships_choices_and_constraints():
     assert fields["tickets"].get_internal_type() == "PositiveIntegerField"
     assert fields["unit_price"].get_internal_type() == "DecimalField"
     assert fields["total_price"].get_internal_type() == "DecimalField"
+    assert fields["unit_price"].max_digits == 10
+    assert fields["unit_price"].decimal_places == 2
+    assert fields["total_price"].max_digits >= 20
+    assert fields["total_price"].decimal_places == 2
     assert fields["booked_at"].get_internal_type() == "DateTimeField"
     assert fields["cancelled_at"].null is True
     assert {choice[0] for choice in fields["status"].choices} == {

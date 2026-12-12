@@ -130,16 +130,16 @@ Set `DJANGO_SECRET_KEY`, `DB_NAME=eventora_db`, `DB_USER=eventora_user`, `DB_PAS
 
 For this local Phase 0 setup, PostgreSQL 17.6 is listening on 127.0.0.1:5432. The dedicated `eventora_db` database is owned by `eventora_user`; that role has `CREATEDB` and is not a superuser. A generated local application password and Django secret key are stored only in the ignored `backend/.env` file.
 
-The implemented backend currently includes registration/login/JWT refresh and Event CRUD, protected event listing, and search. Event list and search responses are unpaginated JSON arrays; individual Event objects include `id`, `event_code`, `name`, `venue`, `category`, `starts_at`, `ticket_price`, `available_seats`, `created_at`, and `updated_at`. Booking behavior remains in Phase 3 RED.
+The implemented backend includes registration/login/JWT refresh, Event CRUD, protected event listing/search, and authenticated ticket booking. Event list and search responses are unpaginated JSON arrays; individual Event objects include `id`, `event_code`, `name`, `venue`, `category`, `starts_at`, `ticket_price`, `available_seats`, `created_at`, and `updated_at`. A successful booking returns a flat booking object with `id`, `event_id`, `event_name`, `event_starts_at`, `tickets`, `unit_price`, `total_price`, `booked_at`, `status`, `cancelled_at`, `can_cancel`, and remaining `available_seats`. Cancellation, booking history, seat addition, and frontend flows remain pending.
 
-Run the Django system check and the currently green backend regression tests with:
+Run the Django system check and complete backend test suite with:
 
 ```powershell
 python manage.py check
-pytest accounts/tests events/tests
+pytest
 ```
 
-`pytest bookings/tests` currently reports the expected Phase 3 RED failures because Booking models and routes are not implemented. Run the Django development server with `python manage.py runserver`.
+The current backend suite contains 140 passing tests. Run the Django development server with `python manage.py runserver`.
 
 ### Frontend
 
@@ -158,6 +158,7 @@ The frontend uses `VITE_API_BASE_URL` from `frontend/.env` when API integration 
 - `docs/design-decisions.md` records the current decisions and assumptions.
 - `docs/requirements-traceability.md` maps requirements to planned code and tests; pending means the behavior has not been implemented or verified.
 - `reports/phase-0-verification.md` records actual infrastructure checks; it does not represent feature-complete application testing.
+- `reports/phase-3-green-verification.md` records the actual Booking, concurrency, rollback, and backend test results.
 - No application screenshot has been captured yet. Add screenshots after real user-facing flows are available.
 
 ## My AI Usage

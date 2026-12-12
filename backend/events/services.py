@@ -1,9 +1,17 @@
 from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
+from rest_framework.exceptions import APIException
 
 from .models import Event
 from .serializers import EventSerializer
+
+
+class EventBookingHistoryConflict(APIException):
+    status_code = 409
+    default_detail = "Events with booking history cannot be deleted."
+    default_code = "event_booking_history_conflict"
 
 
 def _raise_duplicate_code_if_present(error, event_code, excluding=None):
@@ -47,9 +55,12 @@ def update_event(event_id, data):
 
 
 def delete_event(event_id):
-    with transaction.atomic():
-        event = get_object_or_404(
-            Event.objects.select_for_update(),
-            pk=event_id,
-        )
-        event.delete()
+    try:
+        with transaction.atomic():
+            event = get_object_or_404(
+                Event.objects.select_for_update(),
+                pk=event_id,
+            )
+            event.delete()
+    except ProtectedError as error:
+        raise EventBookingHistoryConflict() from error

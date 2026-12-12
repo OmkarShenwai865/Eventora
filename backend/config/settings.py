@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts.apps.AccountsConfig",
     "events.apps.EventsConfig",
+    "bookings.apps.BookingsConfig",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

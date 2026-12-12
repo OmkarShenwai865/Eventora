@@ -37,5 +37,5 @@
 ## Verified environment details and remaining work
 
 - PostgreSQL 17.6 serves the configured application connection on localhost port 5432; PostgreSQL 16 is configured on port 5433. The dedicated `eventora_db` database is owned by `eventora_user`, which has `CREATEDB` and is not a superuser. Local credentials are stored in ignored environment files and are not part of the repository.
-- Django connected successfully using the project configuration, and the application role successfully created, connected to, and dropped a temporary test database. The custom user and domain migrations are present and validated through isolated pytest databases; the local development database remains intentionally unmigrated.
+- Django connected successfully using the project configuration, and the application role successfully created, connected to, and dropped a temporary test database. The custom user and domain migrations are present and validated through isolated pytest databases. The dedicated local development database `eventora_db` has since been migrated successfully; the application role owns it and is not a superuser.
 - The Codex native JSONL session location is verified for the active conversation. Copy the original record after the conversation closes; do not create an edited transcript in its place. Review permitted sensitive values before committing a copy.

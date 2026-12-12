@@ -39,8 +39,8 @@ Concurrency and transaction assertions that passed:
 
 Post-test database inspection reported PostgreSQL 17.6, development database `eventora_db`, role `eventora_user`, and no `django_migrations` table. No development migrations were applied. The temporary `test_eventora_db` was absent after test completion.
 
-The development database must be migrated before a local feature demo. No coverage percentage was measured. The existing AI conversation history was not changed.
+At the time this Phase 4 report was prepared, the development database had not been migrated and coverage had not yet been measured. During subsequent backend readiness, the dedicated development database was migrated and the full 175-test suite measured 95.56% line coverage and 82.98% branch coverage. See `reports/backend-readiness.md`, `reports/backend-coverage.xml`, `reports/backend-junit.xml`, and `reports/backend-coverage-html/index.html`. The existing AI conversation history was not changed.
 
 ## Status
 
-All 11 mandatory backend endpoints are implemented: registration, login, Event create/list/search/update/delete, ticket booking, personal booking history, cancellation, and seat addition. The optional JWT refresh endpoint is also implemented. Frontend feature work remains. No separate refactor was necessary; the new serializers, views, URLs, and services remain in their existing module boundaries. GREEN changes are uncommitted and no push was made.
+All 11 mandatory backend endpoints are implemented: registration, login, Event create/list/search/update/delete, ticket booking, personal booking history, cancellation, and seat addition. The optional JWT refresh endpoint is also implemented. Frontend feature work remains. No separate refactor was necessary; the new serializers, views, URLs, and services remain in their existing module boundaries. Phase 4 GREEN was committed as `b2be994e5dafdaced0806fb83d3530d0d697a4ac`; no push was made.

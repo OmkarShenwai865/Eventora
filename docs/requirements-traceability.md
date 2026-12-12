@@ -4,8 +4,8 @@ Status meanings: Pending = not implemented; Verification = not yet verified. Pha
 
 | ID | Requirement | Planned implementation location | Planned automated tests | Implementation status | Verification status |
 |---|---|---|---|---|---|
-| AUTH-01 | Register with email and password; normalize and uniquely constrain email | backend/accounts/models.py, serializers.py, views.py | Registration API tests for valid, invalid, duplicate, normalized email | Pending | Pending |
-| AUTH-02 | Registration cannot grant staff/superuser privileges | backend/accounts/serializers.py, permissions.py | Payload privilege escalation tests | Pending | Pending |
+| AUTH-01 | Register with email and password; normalize and uniquely constrain email | backend/accounts/models.py, managers.py, serializers.py, views.py | `backend/accounts/tests/test_user_model.py`: email creation, required email, email identifier, normalization, exact and case-insensitive uniqueness, database constraint, custom model resolution | Pending; model tests added before implementation | RED: 8 expected failures, 5 tests passed; no implementation yet |
+| AUTH-02 | Registration cannot grant staff/superuser privileges | backend/accounts/managers.py, serializers.py, permissions.py | `backend/accounts/tests/test_user_model.py`: regular-user defaults, superuser privileges, invalid superuser privilege combinations; registration payload tests remain pending | Pending; manager tests added before implementation | RED suite: relevant manager checks passed on Django's default model; registration tests pending |
 | AUTH-03 | Login issues JWT access and refresh tokens using email/password | backend/accounts/serializers.py, views.py | Login credential and token API tests | Pending | Pending |
 | AUTH-04 | Refresh access token (optional SimpleJWT endpoint) | backend/config/urls.py | Refresh token API tests | Pending | Pending |
 | AUTH-05 | Authenticated user representation includes is_staff | backend/accounts/serializers.py | User representation tests for staff/non-staff | Pending | Pending |
@@ -36,4 +36,4 @@ Status meanings: Pending = not implemented; Verification = not yet verified. Pha
 | DOC-01 | README explains project, setup, features, screenshots, tests, and exact My AI Usage section | README.md | Manual completeness review | Pending | Pending |
 | DOC-02 | Preserve each AI conversation in native format in prompts/ | prompts/ | File integrity and sensitive-content review before commit | Pending | Pending |
 | DOC-03 | Provide actual test report, no fabricated results/coverage | reports/ | Generate report from real backend/frontend commands | Pending | Pending |
-| DOC-04 | Preserve repository history; no automatic commits/pushes | Git repository | Review status and history at phase boundaries | In progress | Initial commit verified |
+| DOC-04 | Preserve repository history; no automatic commits/pushes | Git repository | Review status and history at phase boundaries | In progress | Initial and Phase 0 commits verified |

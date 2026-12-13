@@ -30,6 +30,15 @@ export function AppNavigation() {
               <span className="hidden sm:inline">{label}</span>
             </NavLink>
           ))}
+          {user?.is_staff && (
+            <NavLink
+              to="/admin/events"
+              aria-label="Admin"
+              className={({ isActive }) => `rounded-lg px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet sm:rounded-xl sm:px-3 sm:text-sm ${isActive ? "bg-white/12 text-white" : "text-slate-300 hover:bg-white/8 hover:text-white"}`}
+            >
+              Admin
+            </NavLink>
+          )}
         </div>
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-violet/80 text-xs font-bold text-white md:hidden" aria-label={`${displayName} profile`}>

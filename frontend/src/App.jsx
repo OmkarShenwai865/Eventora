@@ -2,9 +2,11 @@ import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AppNavigation } from "./components/AppNavigation.jsx";
 import { AuthProvider } from "./features/auth/AuthContext.jsx";
 import { LoginPage, RegistrationPage } from "./features/auth/AuthPages.jsx";
-import { RedirectAuthenticatedUser, RequireAuth } from "./features/auth/RouteGuards.jsx";
+import { RedirectAuthenticatedUser, RequireAuth, RequireStaff } from "./features/auth/RouteGuards.jsx";
 import { EventDiscoveryPage } from "./features/events/EventDiscoveryPage.jsx";
 import { BookingsPage } from "./features/bookings/BookingsPage.jsx";
+import { AdminEventsPage } from "./features/admin/AdminEventsPage.jsx";
+import { AdminLayout } from "./features/admin/AdminLayout.jsx";
 
 function CustomerLayout() {
   return (
@@ -43,6 +45,11 @@ export default function App() {
             <Route path="/" element={<Navigate to="/events" replace />} />
             <Route path="/events" element={<EventDiscoveryPage />} />
             <Route path="/bookings" element={<BookingsPage />} />
+          </Route>
+          <Route element={<RequireStaff />}>
+            <Route element={<AdminLayout />}>
+              <Route path="/admin/events" element={<AdminEventsPage />} />
+            </Route>
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

@@ -146,3 +146,12 @@ export const bookingApi = {
   mine: () => apiClient.get("/bookings/me"),
   cancel: (bookingId) => apiClient.post(`/bookings/${bookingId}/cancel`),
 };
+
+export const adminEventApi = {
+  list: () => apiClient.get("/events"),
+  search: (params) => apiClient.get("/events/search", { params }),
+  create: (event) => apiClient.post("/events", event),
+  update: (eventId, event) => apiClient.put(`/events/${eventId}`, event),
+  remove: (eventId) => apiClient.delete(`/events/${eventId}`),
+  addSeats: (eventId, seats) => apiClient.post(`/events/${eventId}/add-seats`, { seats }),
+};

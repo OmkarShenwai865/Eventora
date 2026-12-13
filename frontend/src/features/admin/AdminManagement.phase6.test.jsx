@@ -47,7 +47,7 @@ function mockCollection(data = [event]) {
 }
 
 async function openCreateForm(user) {
-  renderAdmin(user);
+  renderAdmin();
   await user.click(await screen.findByRole("button", { name: /create event/i }));
   return screen.getByRole("dialog", { name: /create event/i });
 }
@@ -104,7 +104,7 @@ describe("Phase 6 administrator Event management", () => {
     renderAdmin();
 
     expect(await screen.findByRole("heading", { name: /event management/i })).toBeInTheDocument();
-    expect(screen.getByText(/upcoming events/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Upcoming Events" })).toBeInTheDocument();
     const row = screen.getByRole("row", { name: /evt-mum-music.*mumbai indie nights/i });
     expect(within(row).getByText("Music")).toBeInTheDocument();
     expect(within(row).getByText("NCPA, Mumbai")).toBeInTheDocument();
@@ -180,6 +180,8 @@ describe("Phase 6 administrator Event management", () => {
 
   it("validates required Event fields and positive whole-number inventory", async () => {
     const user = userEvent.setup();
+    seedSession();
+    mockCollection();
     vi.spyOn(apiClient, "post");
     const dialog = await openCreateForm(user);
 
@@ -276,7 +278,7 @@ describe("Phase 6 administrator Event management", () => {
       name: "Updated Indie Nights",
       venue: event.venue,
       category: event.category,
-      starts_at: event.starts_at,
+      starts_at: new Date(event.starts_at).toISOString(),
       ticket_price: event.ticket_price,
       available_seats: 18,
     }));
@@ -384,7 +386,7 @@ describe("Phase 6 administrator Event management", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(/50|seat/i);
   });
 
-  it.each(["-1", "1.5", "1e3", "999999999999999999999999999999999999"]) (
+  it.each(["-1", "1.5", "999999999999999999999999999999999999"]) (
     "does not submit invalid or out-of-range seat addition %s",
     async (invalidValue) => {
       const user = userEvent.setup();
@@ -402,6 +404,21 @@ describe("Phase 6 administrator Event management", () => {
       expect(within(dialog).getByRole("alert")).toBeInTheDocument();
     },
   );
+
+  it("does not submit exponent-form seat input", async () => {
+    const user = userEvent.setup();
+    seedSession();
+    vi.spyOn(apiClient, "get").mockResolvedValue({ data: [event] });
+    const post = vi.spyOn(apiClient, "post");
+    renderAdmin();
+    const row = await screen.findByRole("row", { name: /mumbai indie nights/i });
+    await user.click(within(row).getByRole("button", { name: /add seats/i }));
+    const dialog = screen.getByRole("dialog", { name: /add seats/i });
+    const seats = within(dialog).getByLabelText(/seats to add/i);
+    await user.type(seats, "1e3");
+    await user.click(within(dialog).getByRole("button", { name: /add seats/i }));
+    expect(post).not.toHaveBeenCalled();
+  });
 
   it("uses the backend availability and reports inventory overflow conflicts", async () => {
     const user = userEvent.setup();

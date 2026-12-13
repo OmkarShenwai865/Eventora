@@ -32,8 +32,26 @@ Responsive layout was checked at 375px mobile and desktop widths; the browser sc
 - `screenshots/eventora-admin-mobile.png`
 - `screenshots/eventora-customer-desktop.png`
 - `screenshots/eventora-customer-mobile.png`
+- `screenshots/eventora-login-desktop.png`
+- `screenshots/eventora-register-desktop.png`
+- `screenshots/eventora-customer-filters.png`
+- `screenshots/eventora-booking-dialog.png`
+- `screenshots/eventora-bookings-desktop.png`
+- `screenshots/eventora-cancellation-confirmation.png`
+- `screenshots/eventora-admin-tablet.png`
+- `screenshots/eventora-customer-tablet.png`
+- `screenshots/eventora-admin-create-form.png`
+- `screenshots/eventora-admin-edit-form.png`
+- `screenshots/eventora-admin-add-seats.png`
+- `screenshots/eventora-admin-delete-confirmation.png`
 
 The browser session used the existing demo administrator password from the ignored local environment file and a generated temporary customer password. Neither password nor any token was recorded in the screenshots or report.
+
+## Phase 7 final visual acceptance addendum
+
+After Phase 6 approval, a read-only acceptance pass reused seeded demo accounts and records and made no application data changes. **21/21 checks passed**: login and registration views rendered; anonymous users were redirected from the staff route; customer Event discovery, advanced filters, booking dialog, history, and cancellation confirmation rendered; staff could open the dashboard and create, edit, Add Seats, and delete-confirmation dialogs; regular-user staff-route access was denied; and customer/admin layouts had no page-level horizontal overflow at 375px, 768px, or 1440px. Tablet screenshots were captured at 768px. No application JavaScript or page errors occurred. Edge reported its automatic `/favicon.ico` request as 404; no favicon asset currently exists. This minor static-asset warning is not counted as an application error.
+
+The earlier temporary-record screenshots were replaced with current seeded demo data. Additional views now include login, registration, filters, booking dialog, booking history, cancellation confirmation, create/edit forms, Add Seats, delete confirmation, and tablet layouts. Temporary browser-created users, Events, and bookings from the earlier mutating workflow were cleaned up.
 
 ## Database and backend scope
 
@@ -50,7 +68,7 @@ No backend production files were changed, no backend tests or migrations were ne
 - `frontend/src/features/admin/AddSeatsDialog.jsx`
 - `frontend/src/App.phase5.test.jsx` and `frontend/src/features/admin/AdminManagement.phase6.test.jsx` (approved test corrections/contracts)
 - `README.md`, `docs/architecture.md`, `docs/requirements-traceability.md`
-- This report and four screenshots
+- This report and the reviewed screenshot set under `screenshots/` (16 PNGs)
 
 ## Limitations and review
 
@@ -61,7 +79,7 @@ No backend production files were changed, no backend tests or migrations were ne
 
 ## Git
 
-Phase 6 RED commit: `9e80455bbac6c8e1dbe87448eddb9b392290826b`. GREEN changes are uncommitted. No commit or push was made for GREEN.
+Phase 6 RED commit: `9e80455bbac6c8e1dbe87448eddb9b392290826b`. Phase 6 GREEN was committed as `bfa2050dc624adf76e30699292b501f4571afa50` after the owner approved it; it was not pushed.
 
 Suggested GREEN commit message:
 

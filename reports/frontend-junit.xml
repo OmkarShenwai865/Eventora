@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="54" failures="0" errors="0" time="18.4563423">
+    <testsuite name="src/App.phase5.test.jsx" timestamp="2026-12-13T11:14:09.022Z" hostname="DESKTOP-DUKND37" tests="22" failures="0" errors="0" skipped="0" time="5.1015511">
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; redirects an unauthenticated visitor to the login page" time="0.1516383">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; shows a labeled login form and validates required credentials" time="0.0910878">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; toggles password visibility with an accessible control" time="0.0946358">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; submits login credentials and establishes the returned user session" time="0.7224344">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; shows a consistent login error without exposing account existence" time="0.5810729">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; renders registration fields and links back to login" time="0.0310327">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; registers a regular user and never submits privilege fields" time="0.7843523">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; shows authenticated navigation and clears the session on logout" time="0.0995769">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; shows staff a functional admin destination while retaining customer navigation" time="0.0312341">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; loads and displays real upcoming Event fields with INR pricing" time="0.0581584">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; submits name, venue, category, date, and price search filters using the API contract" time="1.1439885">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; clears search filters and presents an empty-results state" time="0.1325772">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; displays a retryable event loading error" time="0.0422269">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; disables booking for a sold-out event" time="0.0573921">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; disables booking for a already-started event" time="0.0471994">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; opens a booking dialog, validates quantity, calculates an estimate, and books" time="0.3373082">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; prevents a duplicate booking submission while the request is pending" time="0.2007912">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; handles inventory conflict without claiming the booking succeeded" time="0.1185332">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; renders booking history using historical prices and both booking statuses" time="0.0589558">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; shows an empty booking state and no cancellation action when history is empty" time="0.0387868">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; confirms cancellation, updates booking status, and handles a conflict" time="0.1192742">
+        </testcase>
+        <testcase classname="src/App.phase5.test.jsx" name="Phase 5 customer application behavior &gt; reports a cancellation conflict without changing the booking to cancelled" time="0.1551741">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/App.test.jsx" timestamp="2026-12-13T11:14:09.035Z" hostname="DESKTOP-DUKND37" tests="1" failures="0" errors="0" skipped="0" time="0.1874631">
+        <testcase classname="src/App.test.jsx" name="Eventora application shell &gt; routes unauthenticated visitors to the Eventora login page" time="0.1851986">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/client.phase5.test.js" timestamp="2026-12-13T11:14:09.036Z" hostname="DESKTOP-DUKND37" tests="4" failures="0" errors="0" skipped="0" time="0.0292719">
+        <testcase classname="src/api/client.phase5.test.js" name="centralized API authentication &gt; adds the current access token to protected API requests" time="0.0087921">
+        </testcase>
+        <testcase classname="src/api/client.phase5.test.js" name="centralized API authentication &gt; refreshes an expired access token and retries the original request once" time="0.0040303">
+        </testcase>
+        <testcase classname="src/api/client.phase5.test.js" name="centralized API authentication &gt; shares one refresh request when concurrent API calls receive 401" time="0.0050972">
+        </testcase>
+        <testcase classname="src/api/client.phase5.test.js" name="centralized API authentication &gt; clears the stored session when refresh is rejected and does not loop" time="0.0089793">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/admin/AdminManagement.phase6.test.jsx" timestamp="2026-12-13T11:14:09.037Z" hostname="DESKTOP-DUKND37" tests="27" failures="0" errors="0" skipped="0" time="13.1380562">
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; redirects anonymous users to login" time="0.1970483">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; keeps regular users out of the staff dashboard and hides Admin navigation" time="0.0723804">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; shows staff the upcoming Event management collection and its Event data" time="0.0551229">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; offers staff navigation back to customer discovery and bookings" time="0.1111038">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; handles a backend forbidden response without implying staff access" time="0.04355">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; shows a useful empty state for an empty upcoming Event collection" time="0.0298957">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; finds Events with management search and handles collection failures" time="0.235277">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; marks sold-out Events and exposes management actions" time="0.0390389">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; validates required Event fields and positive whole-number inventory" time="0.1241678">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; rejects negative price before creating an Event" time="1.4805464">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; rejects negative seats before creating an Event" time="1.4340963">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; rejects fractional seats before creating an Event" time="1.5317304">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; creates an Event with the complete supported payload and refreshes the collection" time="1.4331508">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; prevents duplicate Event creation and maps duplicate-code field errors" time="2.9850679">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; opens edit with current values and sends a complete PUT with absolute inventory" time="0.4808159">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; keeps an Event intact when edit validation or the backend update fails" time="0.2077687">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; reports an Event that disappeared before the full update" time="0.1596228">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; requires explicit delete confirmation and preserves an Event after a booking-history conflict" time="0.2272493">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; deletes an Event after confirmation and removes it from the collection" time="0.1426781">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; reports when an Event disappears before confirmed deletion" time="0.1470455">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; validates positive whole-number seat additions and sends only the seats field" time="0.268654">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; does not submit invalid or out-of-range seat addition -1" time="0.2150891">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; does not submit invalid or out-of-range seat addition 1.5" time="0.2180986">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; does not submit invalid or out-of-range seat addition 999999999999999999999999999999999999" time="0.6316156">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; does not submit exponent-form seat input" time="0.2340971">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; uses the backend availability and reports inventory overflow conflicts" time="0.2311302">
+        </testcase>
+        <testcase classname="src/features/admin/AdminManagement.phase6.test.jsx" name="Phase 6 administrator Event management &gt; prevents duplicate seat additions while the request is pending" time="0.1982902">
+        </testcase>
+    </testsuite>
+</testsuites>

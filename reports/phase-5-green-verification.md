@@ -29,7 +29,7 @@ The interface uses the approved Midnight Navy/Electric Violet palette, shared se
 - Local HTTP smoke: Vite `/` and transformed `/src/App.jsx` returned 200; anonymous `GET /api/events` returned 401; CORS preflight from `http://127.0.0.1:5173` returned 200 with that allowed origin.
 - The Django and Vite development servers were stopped after the HTTP checks.
 
-The test suite uses mocked API boundaries; it does not claim live browser interaction. No browser executable, Playwright, or Puppeteer was available. Therefore login/registration through a rendered browser, responsive breakpoint/overflow inspection, keyboard walkthrough, screenshots, and complete browser-to-backend flows were not verified. The backend HTTP smoke results from backend readiness remain documented separately in `reports/backend-readiness.md`.
+The test suite uses mocked API boundaries; it does not claim live browser interaction. No browser automation package was available, and the browser executable path was not verified during Phase 5. Therefore login/registration through a rendered browser, responsive breakpoint/overflow inspection, keyboard walkthrough, screenshots, and complete browser-to-backend flows were not verified. A later Phase 6 RED inspection found Microsoft Edge installed; this does not change the Phase 5 verification status. The backend HTTP smoke results from backend readiness remain documented separately in `reports/backend-readiness.md`.
 
 ## Files added or changed
 

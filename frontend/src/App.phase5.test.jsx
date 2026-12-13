@@ -181,13 +181,15 @@ describe("Phase 5 customer application behavior", () => {
     expect(sessionStorage.getItem("eventora.auth")).toBeNull();
   });
 
-  it("does not expose an unfinished admin destination to staff before Phase 6", async () => {
+  it("shows staff a functional admin destination while retaining customer navigation", async () => {
     seedSession({ ...customer, is_staff: true });
     mockEvents();
     renderApp();
 
     expect(await screen.findByRole("heading", { name: /make moments\. not just plans\./i })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /admin/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /admin/i })).toHaveAttribute("href", "/admin/events");
+    expect(screen.getByRole("link", { name: /explore events/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /my bookings/i })).toBeInTheDocument();
   });
 
   it("loads and displays real upcoming Event fields with INR pricing", async () => {
